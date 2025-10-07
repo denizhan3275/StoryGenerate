@@ -1,3 +1,169 @@
+/* Add card styling */
+.card {
+ background-color:hsla(42, 72%, 47% ,0.1);
+  border: 2px solid rgb(249, 249, 249);
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  margin-bottom: 2rem;
+  color: #121110;
+}
+
+.card h2 {
+  color: #121110;
+  margin-bottom: 1.5rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Concept categories styling */
+.concept-categories-title {
+  font-size: 1.25rem;
+  margin-bottom: 1rem;
+  color: white;
+  font-weight: 600;
+  text-align: center;
+}
+
+.concept-categories-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Category container */
+.concept-category {
+  border: 2px solid rgb(249, 249, 249);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+/* Category header button */
+.concept-category-header {
+  width: 100%;
+  padding: 0.75rem;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  color: white;
+  font-weight: 600;
+}
+
+.concept-category-header.expanded {
+  background-color: #f59e0b;
+  color: white;
+}
+
+.concept-category-title {
+  font-weight: 600;
+}
+
+.concept-category-toggle {
+  transform: rotate(0deg);
+  transition: transform 0.2s ease-in-out;
+  font-size: 1.25rem;
+}
+
+/* Expanded category content */
+.concept-category-content {
+  padding: 0.75rem;
+  background-color: rgba(245, 158, 11, 0.1);
+}
+
+/* Concept grid */
+.concept-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .concept-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Concept buttons */
+.concept-button {
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  border: 2px solid rgb(255, 255, 255);
+  color: white;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out;
+  width: 100%;
+}
+
+.concept-button:hover {
+  background-color: #fbbf24;
+}
+
+.concept-button.selected {
+  background-color: #f59e0b;
+  border-color: #f59e0b;
+  color: white;
+}
+
+/* Custom word input */
+.custom-word-input-container {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.custom-word-input {
+  flex: 1;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  border: 2px solid hsla(42, 72%, 47%, 1);
+  background-color: white;
+  color: black;
+}
+
+.custom-word-input:focus {
+  outline: none;
+  border-color: #f59e0b;
+}
+
+.add-custom-word-button {
+  padding: 0.5rem 1rem;
+  background-color: red;
+  color: white;
+  border-radius: 0.5rem;
+ 
+  cursor: pointer;
+  transition: background-color 0.2s ease-in-out;
+  border: none;
+}
+
+.add-custom-word-button:hover {
+  background-color:blue;
+}
+
+/* Responsive adjustments */
+@media (min-width: 768px) {
+  .md\:grid-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Update existing styles to maintain consistency */
+.create-story-form {
+  background-color: var(--primary-light);
+  border: 4px solid var(--border-color);
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+  box-shadow: 0 4px 6px -1px var(--shadow-color), 0 2px 4px -2px var(--shadow-color);
+}
+
 .create-story-container {
   max-width: 960px;
   margin: 0 auto;
@@ -17,14 +183,6 @@
   margin-bottom: 2rem;
   font-weight: 700;
   font-size: clamp(1.75rem, 4vw, 2rem);
-}
-
-.create-story-form {
-  background-color: var(--primary-light);
-  border: 4px solid var(--border-color);
-  border-radius: 0.5rem;
-  padding: 1.5rem;
-  box-shadow: 0 4px 6px -1px var(--shadow-color), 0 2px 4px -2px var(--shadow-color);
 }
 
 .auth-required {

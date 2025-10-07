@@ -5,6 +5,7 @@ import './Leaderboard.css'
 function Leaderboard() {
   const [leaderboard, setLeaderboard] = useState([])
   const [loading, setLoading] = useState(true)
+  const [topThreeColors, setTopThreeColors] = useState([])
 
   useEffect(() => {
     fetchLeaderboard()
@@ -20,6 +21,17 @@ function Leaderboard() {
       }
 
       setLeaderboard(data || [])
+      
+      // Generate random colors for top three entries
+      const colors = []
+      for (let i = 0; i < Math.min(3, data.length); i++) {
+        // Generate a random HSL color
+        const hue = Math.floor(Math.random() * 360)
+        const saturation = 70 + Math.floor(Math.random() * 30) // 70-100%
+        const lightness = 85 + Math.floor(Math.random() * 10)  // 85-95%
+        colors.push(`hsl(${hue}, ${saturation}%, ${lightness}%)`)
+      }
+      setTopThreeColors(colors)
     } catch (error) {
       console.error('Error fetching leaderboard:', error)
       setLeaderboard([])
@@ -46,7 +58,11 @@ function Leaderboard() {
       ) : (
         <div className="leaderboard-list">
           {leaderboard.map((entry, index) => (
-            <div key={index} className={`leaderboard-entry ${index < 3 ? 'top-three' : ''}`}>
+            <div 
+              key={index} 
+              className={`leaderboard-entry ${index < 3 ? 'top-three' : ''}`}
+              style={index < 3 ? { backgroundColor: topThreeColors[index] || '#fffbeb' } : {}}
+            >
               <div className="rank">
                 {index === 0 && '🥇'}
                 {index === 1 && '🥈'}

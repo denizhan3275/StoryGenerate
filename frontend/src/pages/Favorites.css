@@ -80,7 +80,6 @@
 }
 
 .story-card {
-  background-color: hsla(42, 72%, 47%, 0.4);
   border: 4px solid var(--border-color);
   border-radius: 0.5rem;
   padding: 1.5rem;

@@ -11,6 +11,7 @@ function Favorites({ user }) {
   const [selectedStory, setSelectedStory] = useState(null)
   const [generatingAudio, setGeneratingAudio] = useState({}) // Track audio generation status per story
   const [isSpeaking, setIsSpeaking] = useState({}) // Track speaking status per story
+  const [cardColors, setCardColors] = useState({}) // Track random colors for each card
   const synthRef = useRef(window.speechSynthesis) // For text-to-speech
   const navigate = useNavigate()
 
@@ -53,6 +54,18 @@ function Favorites({ user }) {
       }))
 
       setFavorites(transformedData)
+      
+      // Generate random colors for each card
+      const colors = {}
+      transformedData.forEach(fav => {
+        // Generate a random HSL color
+        const hue = Math.floor(Math.random() * 360)
+        const saturation = 70 + Math.floor(Math.random() * 30) // 70-100%
+        const lightness = 40 + Math.floor(Math.random() * 20)  // 40-60%
+        const alpha = 0.4 + Math.random() * 0.3 // 0.4-0.7
+        colors[fav.id] = `hsla(${hue}, ${saturation}%, ${lightness}%, ${alpha})`
+      })
+      setCardColors(colors)
     } catch (error) {
       console.error('Error fetching favorites:', error)
     } finally {
@@ -252,7 +265,11 @@ function Favorites({ user }) {
         ) : (
           <div className="favorites-grid">
             {favorites.map((favorite) => (
-              <div key={favorite.id} className="story-card">
+              <div 
+                key={favorite.id} 
+                className="story-card"
+                style={{ backgroundColor: cardColors[favorite.id] || 'hsla(42, 72%, 47%, 0.4)' }}
+              >
                 <div className="story-header">
                   <h3>{favorite.title}</h3>
                   <button

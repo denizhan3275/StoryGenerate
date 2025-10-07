@@ -21,8 +21,11 @@ function Quiz({ user }) {
       return
     }
 
-    generateQuiz()
-  }, [user, storyId, navigate])
+    // Only generate quiz if we don't already have one
+    if (!quiz) {
+      generateQuiz()
+    }
+  }, [user, storyId, navigate, quiz])
 
   useEffect(() => {
     if (timeLeft > 0 && !quizCompleted) {
@@ -163,17 +166,15 @@ function Quiz({ user }) {
     <div className="quiz-container">
       <div className="quiz-header">
         <div className="quiz-progress">
-          <span>Soru {currentQuestion + 1} / {quiz.questions.length}</span>
+          <span>Kalan Süre: {formatTime(timeLeft)}</span>
           <div className="progress-bar">
-            <div
-              className="progress-fill"
-              style={{ width: `${((currentQuestion + 1) / quiz.questions.length) * 100}%` }}
-            />
+            <div 
+              className="progress-fill" 
+              style={{ width: `${(answeredQuestions / quiz.questions.length) * 100}%` }}
+            ></div>
           </div>
         </div>
-        <div className="timer">
-          Süre: {formatTime(timeLeft)}
-        </div>
+        <div className="timer">{formatTime(timeLeft)}</div>
       </div>
 
       <div className="quiz-content">
@@ -188,7 +189,7 @@ function Quiz({ user }) {
               onClick={() => handleAnswerSelect(index)}
               className={`answer-option ${answers[currentQuestion] === index ? 'selected' : ''}`}
             >
-              {String.fromCharCode(65 + index)}. {option}
+              {option}
             </button>
           ))}
         </div>
@@ -205,27 +206,33 @@ function Quiz({ user }) {
 
         <div className="question-indicators">
           {quiz.questions.map((_, index) => (
-            <button
+            <div
               key={index}
               onClick={() => setCurrentQuestion(index)}
-              className={`question-indicator ${index === currentQuestion ? 'current' : ''} ${answers[index] !== null ? 'answered' : ''}`}
+              className={`question-indicator ${
+                index === currentQuestion ? 'current' : 
+                answers[index] !== null ? 'answered' : ''
+              }`}
             >
               {index + 1}
-            </button>
+            </div>
           ))}
         </div>
 
-        {currentQuestion < quiz.questions.length - 1 ? (
-          <button onClick={nextQuestion} className="nav-button">
-            Sonraki
-          </button>
-        ) : (
+        {currentQuestion === quiz.questions.length - 1 ? (
           <button
             onClick={submitQuiz}
             disabled={submitting || answeredQuestions < quiz.questions.length}
             className="submit-button"
           >
-            {submitting ? 'Gönderiliyor...' : 'Quiz Gönder'}
+            {submitting ? 'Gönderiliyor...' : 'Testi Bitir'}
+          </button>
+        ) : (
+          <button
+            onClick={nextQuestion}
+            className="nav-button"
+          >
+            Sonraki
           </button>
         )}
       </div>

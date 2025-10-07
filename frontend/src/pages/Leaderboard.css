@@ -56,11 +56,11 @@
 }
 
 .leaderboard-entry.top-three {
-  background-color: #fffbeb;
+  /* Background color is now set dynamically in the component */
 }
 
 .leaderboard-entry.top-three:hover {
-  background-color: #fef3c7;
+  filter: brightness(95%);
 }
 
 .rank {

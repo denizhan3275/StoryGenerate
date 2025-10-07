@@ -31,6 +31,49 @@ const DEFAULT_CHARACTERS = [
   'Dedektif', 'Öğretmen', 'Doktor', 'Aşçı', 'Sanatçı', 'Müzisyen'
 ]
 
+const CONCEPT_CATEGORIES = [
+  {
+    title: 'Geometrik Şekil',
+    concepts: ['Daire', 'Üçgen', 'Kare', 'Dikdörtgen', 'Çember', 'Elips', 'Kenar', 'Köşe']
+  },
+  {
+    title: 'Boyut',
+    concepts: ['Büyük-Küçük', 'İnce-Kalın', 'Uzun-Kısa', 'Geniş-Dar']
+  },
+  {
+    title: 'Miktar',
+    concepts: ['Az-Çok', 'Ağır-Hafif', 'Boş-Dolu', 'Tek-Çift', 'Yarım-Tam', 'Eşit', 'Kalabalık-Tenha', 'Parça-Bütün']
+  },
+  {
+    title: 'Yön/Mekânda Konum',
+    concepts: ['Ön-Arka', 'Yukarı-Aşağı', 'İleri-Geri']
+  },
+  {
+    title: 'Konum',
+    concepts: ['Sağ-Sol', 'İç-Dış', 'Uzak-Yakın', 'Alçak-Yüksek']
+  },
+  {
+    title: 'Sayı/Sayma',
+    concepts: ['Sayılar (1-20)', 'Sıfır', 'İlk-Orta-Son', 'Önceki-Sonraki', 'Sıra Sayıları']
+  },
+  {
+    title: 'Zaman',
+    concepts: ['Gece-Gündüz', 'Sabah-Öğle-Akşam', 'Dün-Bugün-Yarın', 'Haftanın Günleri', 'Aylar', 'Mevsimler']
+  },
+  {
+    title: 'Duyu',
+    concepts: ['Tatlı-Tuzlu', 'Sıcak-Soğuk', 'Sert-Yumuşak', 'Islak-Kuru', 'Sesli-Sessiz']
+  },
+  {
+    title: 'Duygu',
+    concepts: ['Mutluluk', 'Üzüntü', 'Öfke', 'Korku', 'Şaşırma', 'Endişe']
+  },
+  {
+    title: 'Zıt Kavramlar',
+    concepts: ['Açık-Kapalı', 'Hızlı-Yavaş', 'Karanlık-Aydınlık', 'Eski-Yeni', 'Kirli-Temiz', 'Doğru-Yanlış']
+  }
+]
+
 function CreateStory({ user }) {
   const [storyText, setStoryText] = useState('')
   const [selectedWords, setSelectedWords] = useState([])
@@ -41,10 +84,36 @@ function CreateStory({ user }) {
   const [isListening, setIsListening] = useState(false)
   const [generatedStory, setGeneratedStory] = useState(null)
   const [showFlipBook, setShowFlipBook] = useState(false)
-  const [generatingImages, setGeneratingImages] = useState(false) // For tracking image generation status
-  const [isSpeaking, setIsSpeaking] = useState(false) // For text-to-speech
-  const synthRef = useRef(window.speechSynthesis) // For text-to-speech
+  const [generatingImages, setGeneratingImages] = useState(false)
+  const [isSpeaking, setIsSpeaking] = useState(false)
+  const [openCategories, setOpenCategories] = useState({})
+  const [customWords, setCustomWords] = useState({})
+  const [customWordsByCategory, setCustomWordsByCategory] = useState({})
+  const synthRef = useRef(window.speechSynthesis)
   const navigate = useNavigate()
+
+  const handleAddCustomWord = (category) => {
+    const word = customWords[category]?.trim()
+    if (word && !selectedWords.includes(word)) {
+      setSelectedWords(prev => [...prev, word])
+      setCustomWords(prev => ({
+        ...prev,
+        [category]: ''
+      }))
+      // Track which category this custom word belongs to
+      setCustomWordsByCategory(prev => ({
+        ...prev,
+        [word]: category
+      }))
+    }
+  }
+
+  const toggleCategory = (category) => {
+    setOpenCategories(prev => ({
+      ...prev,
+      [category]: !prev[category]
+    }))
+  }
 
   const splitStoryIntoSections = (content) => {
     // Split story into 3 main sections to match n8n's 3 generated images
@@ -77,11 +146,22 @@ function CreateStory({ user }) {
   }
 
   const handleWordToggle = (word) => {
-    setSelectedWords(prev =>
-      prev.includes(word)
+    setSelectedWords(prev => {
+      const newSelectedWords = prev.includes(word)
         ? prev.filter(w => w !== word)
-        : [...prev, word]
-    )
+        : [...prev, word];
+      
+      // If we're deselecting a custom word, remove its category tracking
+      if (prev.includes(word) && !newSelectedWords.includes(word) && customWordsByCategory[word]) {
+        setCustomWordsByCategory(prevCategoryMap => {
+          const newCategoryMap = { ...prevCategoryMap };
+          delete newCategoryMap[word];
+          return newCategoryMap;
+        });
+      }
+      
+      return newSelectedWords;
+    });
   }
 
   const handleCharacterToggle = (character) => {
@@ -321,23 +401,78 @@ function CreateStory({ user }) {
 
           {/* Words to Learn Section */}
           <section className="words-section">
-            <h2>Öğrenilecek Kelimeler</h2>
-            {Object.entries(WORD_CATEGORIES).map(([category, words]) => (
-              <div key={category} className="word-category">
-                <h3>{CATEGORY_LABELS[category] || category}</h3>
-                <div className="word-list">
-                  {words.map(word => (
+            <div className="card">
+              <h2 className="concept-categories-title">Öğrenilecek Kavramları Seç</h2>
+              
+              <div className="concept-categories-container">
+                {CONCEPT_CATEGORIES.map((category) => (
+                  <div key={category.title} className="concept-category">
                     <button
-                      key={word}
-                      onClick={() => handleWordToggle(word)}
-                      className={`word-button ${selectedWords.includes(word) ? 'selected' : ''}`}
+                      className={`concept-category-header ${openCategories[category.title] ? 'expanded' : ''}`}
+                      onClick={() => toggleCategory(category.title)}
                     >
-                      {word}
+                      <span className="concept-category-title">{category.title}</span>
+                      <span className="concept-category-toggle">
+                        {openCategories[category.title] ? '−' : '+'}
+                      </span>
                     </button>
-                  ))}
-                </div>
+                    
+                    {openCategories[category.title] && (
+                      <div className="concept-category-content">
+                        <div className="concept-grid">
+                          {/* Display all concepts for this category */}
+                          {category.concepts.map(concept => (
+                            <button
+                              key={concept}
+                              className={`concept-button ${selectedWords.includes(concept) ? 'selected' : ''}`}
+                              onClick={() => handleWordToggle(concept)}
+                            >
+                              {concept}
+                            </button>
+                          ))}
+                          {/* Display custom words that belong to this category */}
+                          {selectedWords
+                            .filter(word => !category.concepts.includes(word) && customWordsByCategory[word] === category.title)
+                            .map((word, index) => (
+                              <button
+                                key={`custom-${index}`}
+                                className="concept-button selected"
+                                onClick={() => handleWordToggle(word)}
+                              >
+                                {word}
+                              </button>
+                            ))}
+                        </div>
+                        
+                        <div className="custom-word-input-container">
+                          <input
+                            type="text"
+                            value={customWords[category.title] || ''}
+                            onChange={(e) => setCustomWords(prev => ({
+                              ...prev,
+                              [category.title]: e.target.value
+                            }))}
+                            placeholder={`${category.title} kategorisine yeni kavram ekle...`}
+                            className="custom-word-input"
+                            onKeyPress={(e) => {
+                              if (e.key === 'Enter') {
+                                handleAddCustomWord(category.title)
+                              }
+                            }}
+                          />
+                          <button
+                            onClick={() => handleAddCustomWord(category.title)}
+                            className="add-custom-word-button"
+                          >
+                            Ekle
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
               </div>
-            ))}
+            </div>
           </section>
 
           {/* Story Length Section */}
@@ -375,6 +510,18 @@ function CreateStory({ user }) {
                   {character}
                 </button>
               ))}
+              {/* Display custom characters that have been added */}
+              {selectedCharacters
+                .filter(character => !DEFAULT_CHARACTERS.includes(character))
+                .map(character => (
+                  <button
+                    key={character}
+                    onClick={() => handleCharacterToggle(character)}
+                    className={`character-button ${selectedCharacters.includes(character) ? 'selected' : ''}`}
+                  >
+                    {character}
+                  </button>
+                ))}
             </div>
 
             <div className="custom-character">
